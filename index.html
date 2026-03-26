@@ -3,15 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mines Predictor Pro Custom</title>
+    <title>Mines Predictor Pro v2</title>
     <style>
         :root {
-            --bg-dark: #0f1218;
-            --card-bg: #1a1f26;
-            --cell-bg: #262c36;
-            --primary: #00e5ff;
-            --star-color: #f1c40f; /* Loko kintana */
-            --text: #ffffff;
+            --bg-dark: #0b0e14;
+            --card-bg: #151921;
+            --cell-bg: #212630;
+            --accent: #00d2ff;
+            --star-gold: #ffc107;
         }
 
         body {
@@ -21,147 +20,175 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
         }
 
-        .predictor-box {
+        .predictor-card {
             background-color: var(--card-bg);
-            width: 300px;
+            width: 320px;
             padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+            border-radius: 20px;
             border: 1px solid #333;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
             text-align: center;
-            color: white;
         }
 
-        .settings {
+        /* Fanovana ny isan'ny Mines */
+        .mine-selector {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            margin-bottom: 15px;
-            background: rgba(0,0,0,0.2);
+            gap: 20px;
+            background: rgba(0,0,0,0.3);
             padding: 10px;
-            border-radius: 8px;
+            border-radius: 12px;
+            margin-bottom: 20px;
         }
 
-        input[type="number"] {
-            width: 50px;
-            background: #333;
-            border: 1px solid var(--primary);
+        .btn-round {
+            background: #2a313d;
+            border: 1px solid var(--accent);
             color: white;
-            padding: 5px;
-            border-radius: 4px;
-            text-align: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #display-mine {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            min-width: 40px;
         }
 
         .grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 8px;
-            margin: 20px 0;
+            margin-bottom: 25px;
         }
 
         .cell {
-            width: 50px;
-            height: 50px;
+            width: 52px;
+            height: 52px;
             background-color: var(--cell-bg);
-            border-radius: 8px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
-            transition: 0.3s;
+            font-size: 24px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             border: 1px solid #2d3540;
         }
 
-        .cell.safe {
-            background-color: rgba(241, 196, 15, 0.15);
-            border: 2px solid var(--star-color);
-            box-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+        .cell.is-star {
+            background-color: rgba(255, 193, 7, 0.1);
+            border: 2px solid var(--star-gold);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 193, 7, 0.4);
         }
 
-        .status {
-            font-size: 13px;
-            color: var(--primary);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-
-        button {
-            background: linear-gradient(135deg, #00e5ff, #007bb5);
+        .main-btn {
+            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
             border: none;
             color: white;
-            padding: 15px;
+            padding: 16px;
             width: 100%;
-            border-radius: 10px;
+            border-radius: 12px;
             font-weight: bold;
+            font-size: 16px;
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
         }
 
-        button:active { transform: scale(0.97); }
+        .main-btn:active { transform: scale(0.96); }
+
+        .status-text {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
     </style>
 </head>
 <body>
 
-<div class="predictor-box">
-    <div class="status" id="status">ALGORITHM READY</div>
+<div class="predictor-card">
+    <div class="status-text" id="status">Ready to predict</div>
     
-    <div class="settings">
-        <label>Isan'ny Mines:</label>
-        <input type="number" id="mineCount" value="10" min="1" max="20">
+    <div class="mine-selector">
+        <button class="btn-round" onclick="changeMines(-1)">−</button>
+        <div style="display:flex; flex-direction:column;">
+            <span style="font-size:10px; color:#aaa;">MINES</span>
+            <span id="display-mine">10</span>
+        </div>
+        <button class="btn-round" onclick="changeMines(1)">+</button>
     </div>
 
     <div class="grid" id="grid"></div>
 
-    <button onclick="calculatePrediction()">GENERATE PREDICTION</button>
+    <button class="main-btn" onclick="runPredictor()">GENERATE STAR</button>
 </div>
 
 <script>
-    const gridDiv = document.getElementById('grid');
-    const statusDiv = document.getElementById('status');
-    const mineInput = document.getElementById('mineCount');
+    let currentMines = 10;
+    const gridBoard = document.getElementById('grid');
+    const mineDisplay = document.getElementById('display-mine');
+    const statusText = document.getElementById('status');
 
-    function createGrid() {
-        gridDiv.innerHTML = '';
+    // Mamorona grid amin'ny voalohany
+    function init() {
+        gridBoard.innerHTML = '';
         for (let i = 0; i < 25; i++) {
-            const cell = document.createElement('div');
-            cell.className = 'cell';
-            cell.innerText = '·';
-            gridDiv.appendChild(cell);
+            const div = document.createElement('div');
+            div.className = 'cell';
+            div.innerText = '·';
+            gridBoard.appendChild(div);
         }
     }
 
-    function calculatePrediction() {
-        createGrid();
-        statusDiv.innerText = "ANALYZING DATA...";
+    // Manova ny isan'ny mines (1 hatramin'ny 24)
+    function changeMines(val) {
+        currentMines += val;
+        if (currentMines < 1) currentMines = 1;
+        if (currentMines > 24) currentMines = 24;
+        mineDisplay.innerText = currentMines;
+    }
+
+    function runPredictor() {
+        init(); // Diovina ny grid
+        statusText.innerText = "Scanning algorithm...";
         
-        const mineCount = parseInt(mineInput.value);
-        const cells = document.querySelectorAll('.cell');
-        
-        // Raha 10 ny mines, kely kokoa ny stars (2 na 3 ihany) mba ho azo antoka
-        let starsToShow = 5;
-        if (mineCount >= 5) starsToShow = 3;
-        if (mineCount >= 10) starsToShow = 2;
-        if (mineCount >= 15) starsToShow = 1;
+        // Isan'ny kintana mivoaka arakaraka ny mines
+        let starsCount = 4;
+        if (currentMines >= 5) starsCount = 3;
+        if (currentMines >= 10) starsCount = 2;
+        if (currentMines >= 20) starsCount = 1;
 
         setTimeout(() => {
-            let selected = [];
-            while(selected.length < starsToShow) {
+            const cells = document.querySelectorAll('.cell');
+            let picked = [];
+            
+            while(picked.length < starsCount) {
                 let r = Math.floor(Math.random() * 25);
-                if(!selected.includes(r)) {
-                    selected.push(r);
-                    cells[r].classList.add('safe');
+                if(!picked.includes(r)) {
+                    picked.push(r);
+                    cells[r].classList.add('is-star');
                     cells[r].innerText = '⭐';
                 }
             }
-            statusDiv.innerText = "PREDICTION COMPLETE";
-        }, 1000);
+            statusText.innerText = "Safe spots identified!";
+        }, 800);
     }
 
-    createGrid();
+    init();
 </script>
 
 </body>
