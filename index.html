@@ -3,179 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mines Predictor Pro v2</title>
+    <title>Mines Predictor Multi-Star</title>
     <style>
-        :root {
-            --bg-dark: #0b0e14;
-            --card-bg: #151921;
-            --cell-bg: #212630;
-            --accent: #00d2ff;
-            --star-gold: #ffc107;
-        }
-
-        body {
-            background-color: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            font-family: 'Segoe UI', sans-serif;
-            color: white;
-        }
-
-        .predictor-card {
-            background-color: var(--card-bg);
-            width: 320px;
-            padding: 20px;
-            border-radius: 20px;
-            border: 1px solid #333;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
-            text-align: center;
-        }
-
-        /* Fanovana ny isan'ny Mines */
-        .mine-selector {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-            background: rgba(0,0,0,0.3);
-            padding: 10px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-        .btn-round {
-            background: #2a313d;
-            border: 1px solid var(--accent);
-            color: white;
-            width: 35px;
-            height: 35px;
-            border-radius: 50%;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #display-mine {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--accent);
-            min-width: 40px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            margin-bottom: 25px;
-        }
-
-        .cell {
-            width: 52px;
-            height: 52px;
-            background-color: var(--cell-bg);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 1px solid #2d3540;
-        }
-
-        .cell.is-star {
-            background-color: rgba(255, 193, 7, 0.1);
-            border: 2px solid var(--star-gold);
-            transform: scale(1.05);
-            box-shadow: 0 0 15px rgba(255, 193, 7, 0.4);
-        }
-
-        .main-btn {
-            background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
-            border: none;
-            color: white;
-            padding: 16px;
-            width: 100%;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 16px;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
-        }
-
-        .main-btn:active { transform: scale(0.96); }
-
-        .status-text {
-            font-size: 12px;
-            color: #888;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+        :root { --bg: #0b0e14; --card: #151921; --accent: #00d2ff; --star: #ffc107; }
+        body { background: #000; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: sans-serif; color: white; }
+        .card { background: var(--card); width: 320px; padding: 20px; border-radius: 20px; border: 1px solid #333; text-align: center; }
+        .selector { display: flex; justify-content: center; align-items: center; gap: 15px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px; margin-bottom: 20px; }
+        .btn-round { background: #2a313d; border: 1px solid var(--accent); color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 20px; }
+        .cell { width: 50px; height: 50px; background: #212630; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; border: 1px solid #2d3540; transition: 0.3s; }
+        .cell.is-star { background: rgba(255,193,7,0.15); border: 2px solid var(--star); box-shadow: 0 0 10px var(--star); }
+        .main-btn { background: linear-gradient(135deg, #00d2ff, #3a7bd5); border: none; color: white; padding: 15px; width: 100%; border-radius: 12px; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
 
-<div class="predictor-card">
-    <div class="status-text" id="status">Ready to predict</div>
-    
-    <div class="mine-selector">
+<div class="card">
+    <div id="status" style="font-size: 12px; color: #888; margin-bottom: 10px;">READY</div>
+    <div class="selector">
         <button class="btn-round" onclick="changeMines(-1)">−</button>
-        <div style="display:flex; flex-direction:column;">
-            <span style="font-size:10px; color:#aaa;">MINES</span>
-            <span id="display-mine">10</span>
-        </div>
+        <div><small style="color:#aaa; font-size:10px">MINES</small><br><b id="display-mine" style="color:var(--accent); font-size:20px">10</b></div>
         <button class="btn-round" onclick="changeMines(1)">+</button>
     </div>
-
     <div class="grid" id="grid"></div>
-
-    <button class="main-btn" onclick="runPredictor()">GENERATE STAR</button>
+    <button class="main-btn" onclick="runPredictor()">GENERATE PREDICTION</button>
 </div>
 
 <script>
     let currentMines = 10;
-    const gridBoard = document.getElementById('grid');
-    const mineDisplay = document.getElementById('display-mine');
-    const statusText = document.getElementById('status');
-
-    // Mamorona grid amin'ny voalohany
     function init() {
-        gridBoard.innerHTML = '';
+        const board = document.getElementById('grid');
+        board.innerHTML = '';
         for (let i = 0; i < 25; i++) {
-            const div = document.createElement('div');
-            div.className = 'cell';
-            div.innerText = '·';
-            gridBoard.appendChild(div);
+            const d = document.createElement('div');
+            d.className = 'cell'; d.innerText = '·';
+            board.appendChild(d);
         }
     }
-
-    // Manova ny isan'ny mines (1 hatramin'ny 24)
-    function changeMines(val) {
-        currentMines += val;
-        if (currentMines < 1) currentMines = 1;
-        if (currentMines > 24) currentMines = 24;
-        mineDisplay.innerText = currentMines;
+    function changeMines(v) {
+        currentMines = Math.max(1, Math.min(24, currentMines + v));
+        document.getElementById('display-mine').innerText = currentMines;
     }
-
     function runPredictor() {
-        init(); // Diovina ny grid
-        statusText.innerText = "Scanning algorithm...";
-        
-        // Isan'ny kintana mivoaka arakaraka ny mines
-        let starsCount = 4;
-        if (currentMines >= 5) starsCount = 3;
-        if (currentMines >= 10) starsCount = 2;
-        if (currentMines >= 20) starsCount = 1;
-
+        init();
+        document.getElementById('status').innerText = "Analyzing...";
+        // Eto ianao no manova ny isan'ny kintana mivoaka (ohatra: 6 kintana)
+        let starsCount = 6; 
         setTimeout(() => {
             const cells = document.querySelectorAll('.cell');
             let picked = [];
-            
             while(picked.length < starsCount) {
                 let r = Math.floor(Math.random() * 25);
                 if(!picked.includes(r)) {
@@ -184,12 +60,10 @@
                     cells[r].innerText = '⭐';
                 }
             }
-            statusText.innerText = "Safe spots identified!";
-        }, 800);
+            document.getElementById('status').innerText = "Prediction Generated!";
+        }, 600);
     }
-
     init();
 </script>
-
 </body>
 </html>
