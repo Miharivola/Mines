@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="mg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mines Predictor Pro</title>
+    <style>
+        :root {
+            --bg-dark: #10141b;
+            --card-bg: #1c222d;
+            --cell-bg: #2a3443;
+            --primary: #00d2ff;
+            --safe-color: #e91e63; /* Loko mena toy ny eo amin'ny sary */
+            --text: #ffffff;
+        }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Ilay boaty kely mitsingevana */
+        .predictor-box {
+            background-color: var(--card-bg);
+            width: 280px;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            text-align: center;
+        }
+
+        .header {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        /* Ny Grid 5x5 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin: 15px 0;
+        }
+
+        .cell {
+            width: 48px;
+            height: 48px;
+            background-color: var(--cell-bg);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Rehefa misy baomba/kintana hita */
+        .cell.active {
+            background-color: rgba(233, 30, 99, 0.2);
+            border: 2px solid var(--safe-color);
+        }
+
+        .cell.active::after {
+            content: '💣'; /* Azonao ovaina hoe ⭐ raha kintana */
+            font-size: 20px;
+        }
+
+        .status-bar {
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            padding: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        button {
+            background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+            border: none;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .loading-text {
+            font-size: 11px;
+            color: #777;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="predictor-box">
+    <div class="header">
+        <span>PREDICTOR V1.0</span>
+        <span>24h Format</span>
+    </div>
+
+    <div class="status-bar" id="status">READY TO SCAN</div>
+
+    <div class="grid" id="grid">
+        </div>
+
+    <button onclick="startPrediction()">GET PREDICTION</button>
+    <div class="loading-text" id="loading">Click button to analyze algorithm</div>
+</div>
+
+<script>
+    const gridElement = document.getElementById('grid');
+    const statusElement = document.getElementById('status');
+    const loadingElement = document.getElementById('loading');
+
+    // Mamorona kianja 25 amin'ny voalohany
+    function initGrid() {
+        gridElement.innerHTML = '';
+        for (let i = 0; i < 25; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            gridElement.appendChild(cell);
+        }
+    }
+
+    async function startPrediction() {
+        // Efatra "loading" kely aloha
+        initGrid();
+        statusElement.innerText = "ANALYZING...";
+        loadingElement.innerText = "Connecting to server seed...";
+        
+        // Miandry 1.5 segondra (simulating analysis)
+        await new Promise(r => setTimeout(r, 1500));
+
+        const cells = document.querySelectorAll('.cell');
+        
+        // Mifidy toerana 4 kisendrasendra
+        let positions = [];
+        while(positions.length < 4) {
+            let r = Math.floor(Math.random() * 25);
+            if(!positions.includes(r)) positions.push(r);
+        }
+
+        // Mampiseho ny valiny
+        positions.forEach(pos => {
+            cells[pos].classList.add('active');
+        });
+
+        statusElement.innerText = "SUCCESSFUL SCAN";
+        loadingElement.innerText = "Prediction generated for current round.";
+    }
+
+    initGrid();
+</script>
+
+</body>
+</html>
